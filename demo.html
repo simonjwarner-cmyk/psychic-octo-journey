@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LeadFinder Static Demo</title>
+  <style>
+    :root{--bg:#080b13;--panel:rgba(255,255,255,.08);--line:rgba(255,255,255,.16);--text:#f7f8fb;--muted:#9aa4b2;--accent:#76e4f7;--accent2:#9b8cff;--good:#79f2a5;--warn:#ffd27a}*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--text);font-family:Inter,system-ui,Segoe UI,sans-serif;background:radial-gradient(circle at 20% 10%,rgba(118,228,247,.2),transparent 30%),radial-gradient(circle at 80% 0%,rgba(155,140,255,.25),transparent 32%),linear-gradient(135deg,#070a12,#101727)}main{max-width:1180px;margin:0 auto;padding:36px 20px}.card{border:1px solid var(--line);background:var(--panel);border-radius:28px;padding:26px;box-shadow:0 18px 60px rgba(0,0,0,.25);backdrop-filter:blur(18px)}h1{font-size:clamp(38px,6vw,70px);line-height:.95;letter-spacing:-.06em;margin:0 0 18px}.sub{color:var(--muted);font-size:18px;line-height:1.5;max-width:760px}.grid{display:grid;grid-template-columns:1.4fr .9fr .5fr auto;gap:12px;margin-top:20px}label{display:block;color:var(--muted);font-size:13px;margin-bottom:6px}input,select{width:100%;height:48px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.08);color:var(--text);padding:0 14px}button{height:48px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--accent),var(--accent2));font-weight:900;color:#061019;padding:0 18px;cursor:pointer}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:18px 0}.stat{border:1px solid var(--line);border-radius:22px;background:rgba(255,255,255,.07);padding:18px}.stat small{color:var(--muted)}.stat strong{display:block;font-size:34px;margin-top:4px}.results{margin-top:22px;overflow-x:auto;border:1px solid var(--line);border-radius:22px}table{width:100%;border-collapse:collapse;min-width:900px}th,td{padding:14px 16px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.08em;background:rgba(0,0,0,.22)}tr:last-child td{border-bottom:0}.muted{color:var(--muted)}.badge{display:inline-block;border:1px solid rgba(121,242,165,.25);background:rgba(121,242,165,.11);color:var(--good);border-radius:999px;font-weight:800;font-size:12px;padding:5px 9px}.warn{color:var(--warn);border-color:rgba(255,210,122,.25);background:rgba(255,210,122,.1)}@media(max-width:900px){.grid,.stats{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <main>
+    <section class="card">
+      <div style="color:var(--accent);font-weight:900;text-transform:uppercase;letter-spacing:.13em;font-size:12px">LeadFinder static demo</div>
+      <h1>Find local businesses. Enrich them with emails.</h1>
+      <p class="sub">A clickable static demo of the SaaS idea. The Next.js version in the project zip includes the API route structure for Google Places + Hunter.</p>
+      <div class="grid">
+        <div><label>Business type</label><input id="query" value="nightclubs"></div>
+        <div><label>City</label><input id="city" value="Boston"></div>
+        <div><label>Results</label><select id="limit"><option>5</option><option selected>10</option></select></div>
+        <button onclick="render()">Find leads</button>
+      </div>
+    </section>
+    <section class="stats">
+      <div class="stat"><small>Lead credits</small><strong id="credits">6</strong><span class="muted">used this search</span></div>
+      <div class="stat"><small>Email yield</small><strong id="yield">100%</strong><span class="muted">demo enrichment</span></div>
+      <div class="stat"><small>Mode</small><strong>Demo</strong><span class="muted">mock data</span></div>
+    </section>
+    <section class="card">
+      <button onclick="downloadCsv()" style="float:right;background:rgba(255,255,255,.1);color:var(--text);border:1px solid var(--line)">Export CSV</button>
+      <h2 style="margin-top:0">Lead results</h2>
+      <p class="muted">Demo data appears here. Add API keys in the Next.js app to run live searches.</p>
+      <div class="results"><table><thead><tr><th>Business</th><th>Phone / Website</th><th>Email</th><th>Contact</th><th>Quality</th><th>Address</th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+  </main>
+  <script>
+    const leads = [
+      ['Royale Boston','+1 617-338-7699','royaleboston.com','events@royaleboston.com','Events','Verified','279 Tremont Street, Boston, MA'],
+      ['The Grand Boston','+1 617-322-0200','thegrandboston.com','info@thegrandboston.com','General','Verified','58 Seaport Blvd, Boston, MA'],
+      ['Big Night Live','+1 617-896-5222','bignightlive.com','booking@bignightlive.com','Booking','Verified','110 Causeway Street, Boston, MA'],
+      ['Legacy Boston','+1 617-422-0045','legacyboston.com','info@legacyboston.com','General','Enriched','79 Warrenton Street, Boston, MA'],
+      ['Mémoire Boston','+1 857-770-3490','memoireboston.com','events@memoireboston.com','Events','Verified','1 Broadway, Everett, MA'],
+      ['Scorpion Bar Boston','+1 617-295-0001','scorpionbar.com','events@scorpionbar.com','Events','Enriched','58 Seaport Blvd, Boston, MA']
+    ];
+    function render(){
+      const limit = Number(document.getElementById('limit').value);
+      const body = document.getElementById('rows');
+      const rows = leads.slice(0, limit);
+      body.innerHTML = rows.map(l => `<tr><td><strong>${l[0]}</strong><div class="muted">Nightclub</div></td><td>${l[1]}<div class="muted">${l[2]}</div></td><td>${l[3]}<br><span class="badge ${l[5]==='Enriched'?'warn':''}">${l[5]}</span></td><td><span class="muted">Generic inbox</span><div>${l[4]}</div></td><td><span class="badge ${l[5]==='Enriched'?'warn':''}">${l[5].toLowerCase()}</span></td><td>${l[6]}</td></tr>`).join('');
+      document.getElementById('credits').textContent = rows.length;
+      document.getElementById('yield').textContent = Math.round(rows.filter(l=>l[3]).length / rows.length * 100) + '%';
+    }
+    function downloadCsv(){
+      const header = ['business','phone','website','email','contactType','quality','address'];
+      const csv = [header, ...leads].map(r => r.map(v => `"${String(v).replaceAll('"','""')}"`).join(',')).join('\n');
+      const blob = new Blob([csv], {type:'text/csv'}); const url = URL.createObjectURL(blob); const a = document.createElement('a');
+      a.href=url; a.download='leadfinder-demo.csv'; a.click(); URL.revokeObjectURL(url);
+    }
+    render();
+  </script>
+</body>
+</html>
